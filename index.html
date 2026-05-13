@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- SEO / Meta -->
+    <title>AtendePro — Sistema de Atendimento</title>
+    <meta name="description" content="Sistema profissional de chamada de senhas para cartórios, clínicas e repartições públicas." />
+    <meta name="theme-color" content="#1E293B" />
+    <meta name="robots" content="noindex, nofollow" />
+
+    <!-- Favicon inline SVG (sem arquivo externo) -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- Fonts — preconnect para evitar FOUT -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Loading screen inline — aparece antes do React montar -->
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      body {
+        font-family: 'Sora', system-ui, sans-serif;
+        background: #1E293B;
+        overflow: hidden;
+      }
+
+      #root {
+        min-height: 100vh;
+        background: #F1F5F9;
+      }
+
+      /* Splash exibido enquanto o bundle não carregou */
+      #splash {
+        position: fixed;
+        inset: 0;
+        background: #1E293B;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 24px;
+        z-index: 9999;
+        transition: opacity 0.4s ease;
+      }
+
+      #splash.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      #splash-logo {
+        font-size: 48px;
+        font-weight: 800;
+        color: #fff;
+        letter-spacing: -2px;
+      }
+
+      #splash-logo span {
+        color: #6366F1;
+      }
+
+      #splash-sub {
+        font-size: 11px;
+        color: rgba(255,255,255,.35);
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        margin-top: -16px;
+      }
+
+      #splash-spinner {
+        width: 36px;
+        height: 36px;
+        border: 3px solid rgba(255,255,255,.1);
+        border-top-color: #6366F1;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+
+      #splash-msg {
+        font-size: 13px;
+        color: rgba(255,255,255,.35);
+        min-height: 20px;
+      }
+
+      #splash-bar {
+        width: 200px;
+        height: 2px;
+        background: rgba(255,255,255,.1);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+
+      #splash-fill {
+        height: 100%;
+        background: #6366F1;
+        border-radius: 2px;
+        width: 20%;
+        transition: width 0.6s ease;
+      }
+
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+
+      @media print {
+        #splash { display: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Splash screen (removido após React montar) -->
+    <div id="splash">
+      <div id="splash-logo">Atende<span>Pro</span></div>
+      <div id="splash-sub">Sistema de Atendimento</div>
+      <div id="splash-spinner"></div>
+      <div id="splash-msg">Iniciando sistema...</div>
+      <div id="splash-bar"><div id="splash-fill"></div></div>
+    </div>
+
+    <!-- React root -->
+    <div id="root"></div>
+
+    <!-- Anima o splash enquanto o bundle carrega -->
+    <script>
+      (function () {
+        var msgs = ['Iniciando sistema...', 'Conectando ao servidor...', 'Carregando filas...', 'Quase lá...']
+        var fill = document.getElementById('splash-fill')
+        var msg  = document.getElementById('splash-msg')
+        var i = 0
+        var t = setInterval(function () {
+          i = Math.min(i + 1, msgs.length - 1)
+          if (msg)  msg.textContent = msgs[i]
+          if (fill) fill.style.width = ((i + 1) / msgs.length * 100) + '%'
+          if (i === msgs.length - 1) clearInterval(t)
+        }, 700)
+
+        // Remove splash quando o React chamar window.__atendepro_ready()
+        window.__atendepro_ready = function () {
+          var el = document.getElementById('splash')
+          if (!el) return
+          el.classList.add('hidden')
+          setTimeout(function () { el.remove() }, 500)
+        }
+      })()
+    </script>
+
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
